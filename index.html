@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="EduFlow — Modern Student Management System for SRMIST. View marks, grades, and manage academic records." />
+  <title>EduFlow | Student Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       PAGE 1 — LOGIN
+  ══════════════════════════════════════ -->
+  <div id="login-page" class="page active">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon">🎓</div>
+        <h1>EduFlow</h1>
+        <p>SRMIST Academic Portal</p>
+      </div>
+
+      <!-- Role Selector -->
+      <div class="seg-ctrl">
+        <button id="seg-student" class="seg-btn active" onclick="setLoginRole('student')">Student</button>
+        <button id="seg-faculty" class="seg-btn" onclick="setLoginRole('faculty')">Faculty</button>
+      </div>
+
+      <!-- Student Form -->
+      <div id="student-form-block" class="form-block active">
+        <div class="field">
+          <label>Student ID (Email)</label>
+          <input type="email" id="stu-id-input" placeholder="rm0118@srmist.edu.in" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="stu-pass-input" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button class="btn-submit" onclick="doStudentLogin()">Sign In as Student</button>
+        <p id="stu-err" class="error-msg"></p>
+      </div>
+
+      <!-- Faculty Form -->
+      <div id="faculty-form-block" class="form-block">
+        <div class="field">
+          <label>Faculty ID</label>
+          <input type="text" id="fac-id-input" placeholder="F001" />
+        </div>
+        <div class="field">
+          <label>Faculty Key</label>
+          <input type="password" id="fac-key-input" placeholder="••••••••" />
+        </div>
+        <button class="btn-submit" onclick="doFacultyLogin()">Sign In as Faculty</button>
+        <p id="fac-err" class="error-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE 2 — APP SHELL
+  ══════════════════════════════════════ -->
+  <div id="app-page" class="page">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="icon">🎓</div>
+        <span>EduFlow</span>
+      </div>
+
+      <!-- User Chip -->
+      <div class="user-chip">
+        <div class="user-avatar" id="sb-avatar">?</div>
+        <div class="user-info-text">
+          <div class="uname" id="sb-name">User</div>
+          <div class="urole" id="sb-role">Role</div>
+        </div>
+      </div>
+
+      <!-- Student Navigation -->
+      <div id="student-nav">
+        <div class="nav-section-label">Dashboard</div>
+        <div class="nav-item active" id="nav-theory"   onclick="showPanel('theory')">
+          <span class="ni-icon">📚</span> Theory Marks
+        </div>
+        <div class="nav-item" id="nav-practical" onclick="showPanel('practical')">
+          <span class="ni-icon">🔬</span> Practical Marks
+        </div>
+        <div class="nav-item" id="nav-summary"   onclick="showPanel('summary')">
+          <span class="ni-icon">📊</span> Semester Summary
+        </div>
+      </div>
+
+      <!-- Faculty Navigation -->
+      <div id="faculty-nav" class="hidden">
+        <div class="nav-section-label">Faculty Tools</div>
+        <div class="nav-item active" id="nav-fac-edit" onclick="showPanel('fac-edit')">
+          <span class="ni-icon">✏️</span> Edit Marks
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="doLogout()">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ── THEORY PANEL ───────────────────── -->
+      <div id="panel-theory" class="content-panel active">
+        <div class="page-header">
+          <h2>Theory Marks</h2>
+          <p id="theory-subtitle">Loading…</p>
+        </div>
+        <div class="subjects-grid" id="theory-grid">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- ── PRACTICAL PANEL ────────────────── -->
+      <div id="panel-practical" class="content-panel">
+        <div class="page-header">
+          <h2>Practical Marks</h2>
+          <p>Lab and practical components</p>
+        </div>
+        <div class="practical-grid" id="practical-grid">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- ── SUMMARY PANEL ──────────────────── -->
+      <div id="panel-summary" class="content-panel">
+        <div class="page-header">
+          <h2>Semester Summary</h2>
+          <p>Overall academic performance at a glance</p>
+        </div>
+        <div class="summary-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Marks</div>
+            <div class="stat-val" id="sum-total">—</div>
+            <div class="stat-sub">out of 480</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Overall Percentage</div>
+            <div class="stat-val" id="sum-perc">—</div>
+            <div class="stat-sub">aggregate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Final Grade</div>
+            <div class="stat-val" id="sum-grade">—</div>
+            <div class="stat-sub" id="sum-grade-label"></div>
+          </div>
+        </div>
+
+        <!-- Breakdown table -->
+        <div class="card">
+          <div class="card-title">📋 Subject-wise Breakdown</div>
+          <div id="summary-breakdown"><!-- Injected by JS --></div>
+        </div>
+      </div>
+
+      <!-- ── FACULTY EDIT PANEL ──────────────── -->
+      <div id="panel-fac-edit" class="content-panel">
+        <div class="page-header">
+          <h2>Edit Student Marks</h2>
+          <p id="fac-subject-label">Loading…</p>
+        </div>
+
+        <div class="faculty-container">
+          <div class="faculty-subject-badge">
+            <span>📌</span> <span id="fac-subj-tag">Subject</span>
+          </div>
+
+          <div class="faculty-search-bar">
+            <input type="email" id="search-stu-input" placeholder="Enter student email (e.g. rm0118@srmist.edu.in)" />
+            <button class="btn-load" onclick="loadStudentEdit()">Load Student</button>
+          </div>
+
+          <div id="edit-section" class="hidden">
+            <div class="edit-card">
+              <div class="edit-header">
+                <div class="user-avatar" id="edit-avatar">?</div>
+                <div>
+                  <div class="stu-name" id="edit-stu-name">—</div>
+                  <div class="stu-id" id="edit-stu-id">—</div>
+                </div>
+                <div class="subj-tag" id="edit-subj-tag">—</div>
+              </div>
+
+              <!-- Fields injected by JS depending on subject -->
+              <div class="edit-fields-grid" id="edit-fields-grid"></div>
+
+              <button class="btn-save" onclick="saveEditedMarks()">💾 Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast success"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
